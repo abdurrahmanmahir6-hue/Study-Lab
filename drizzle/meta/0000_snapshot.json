@@ -1,0 +1,533 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "d350ade6-7596-4365-9fb5-bc0faca43c15",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "tables": {
+    "app_settings": {
+      "name": "app_settings",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "timezone": {
+          "name": "timezone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "app_settings_singleton_id": {
+          "name": "app_settings_singleton_id",
+          "value": "\"app_settings\".\"id\" = 1"
+        }
+      }
+    },
+    "cycle_stage": {
+      "name": "cycle_stage",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "cycle_id": {
+          "name": "cycle_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "stage_key": {
+          "name": "stage_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "is_required": {
+          "name": "is_required",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "skip_reason": {
+          "name": "skip_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "confirmed_at": {
+          "name": "confirmed_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cycle_stage_cycle_id_stage_key_unique": {
+          "name": "cycle_stage_cycle_id_stage_key_unique",
+          "columns": [
+            "cycle_id",
+            "stage_key"
+          ],
+          "isUnique": true
+        },
+        "cycle_stage_cycle_id_position_unique": {
+          "name": "cycle_stage_cycle_id_position_unique",
+          "columns": [
+            "cycle_id",
+            "position"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "cycle_stage_cycle_id_learning_cycle_id_fk": {
+          "name": "cycle_stage_cycle_id_learning_cycle_id_fk",
+          "tableFrom": "cycle_stage",
+          "tableTo": "learning_cycle",
+          "columnsFrom": [
+            "cycle_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "cycle_stage_position_positive": {
+          "name": "cycle_stage_position_positive",
+          "value": "\"cycle_stage\".\"position\" > 0"
+        },
+        "cycle_stage_is_required_valid": {
+          "name": "cycle_stage_is_required_valid",
+          "value": "\"cycle_stage\".\"is_required\" IN (0, 1)"
+        },
+        "cycle_stage_status_valid": {
+          "name": "cycle_stage_status_valid",
+          "value": "\"cycle_stage\".\"status\" IN ('pending', 'in_progress', 'completed', 'skipped')"
+        },
+        "cycle_stage_skip_reason_required_when_skipped": {
+          "name": "cycle_stage_skip_reason_required_when_skipped",
+          "value": "\"cycle_stage\".\"status\" <> 'skipped' OR (\"cycle_stage\".\"skip_reason\" IS NOT NULL AND trim(\"cycle_stage\".\"skip_reason\") <> '')"
+        },
+        "cycle_stage_required_cannot_be_skipped": {
+          "name": "cycle_stage_required_cannot_be_skipped",
+          "value": "\"cycle_stage\".\"status\" <> 'skipped' OR \"cycle_stage\".\"is_required\" = 0"
+        }
+      }
+    },
+    "cycle_topic": {
+      "name": "cycle_topic",
+      "columns": {
+        "cycle_id": {
+          "name": "cycle_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "topic_id": {
+          "name": "topic_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "is_primary": {
+          "name": "is_primary",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cycle_topic_one_primary_idx": {
+          "name": "cycle_topic_one_primary_idx",
+          "columns": [
+            "cycle_id"
+          ],
+          "isUnique": true,
+          "where": "\"cycle_topic\".\"is_primary\" = 1"
+        },
+        "cycle_topic_topic_id_idx": {
+          "name": "cycle_topic_topic_id_idx",
+          "columns": [
+            "topic_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cycle_topic_cycle_id_learning_cycle_id_fk": {
+          "name": "cycle_topic_cycle_id_learning_cycle_id_fk",
+          "tableFrom": "cycle_topic",
+          "tableTo": "learning_cycle",
+          "columnsFrom": [
+            "cycle_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cycle_topic_topic_id_topic_id_fk": {
+          "name": "cycle_topic_topic_id_topic_id_fk",
+          "tableFrom": "cycle_topic",
+          "tableTo": "topic",
+          "columnsFrom": [
+            "topic_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cycle_topic_cycle_id_topic_id_pk": {
+          "columns": [
+            "cycle_id",
+            "topic_id"
+          ],
+          "name": "cycle_topic_cycle_id_topic_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "cycle_topic_is_primary_valid": {
+          "name": "cycle_topic_is_primary_valid",
+          "value": "\"cycle_topic\".\"is_primary\" IN (0, 1)"
+        }
+      }
+    },
+    "learning_cycle": {
+      "name": "learning_cycle",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "problem": {
+          "name": "problem",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "completed_at": {
+          "name": "completed_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        }
+      },
+      "indexes": {
+        "learning_cycle_status_idx": {
+          "name": "learning_cycle_status_idx",
+          "columns": [
+            "status"
+          ],
+          "isUnique": false
+        },
+        "learning_cycle_updated_at_idx": {
+          "name": "learning_cycle_updated_at_idx",
+          "columns": [
+            "updated_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "learning_cycle_title_nonblank": {
+          "name": "learning_cycle_title_nonblank",
+          "value": "trim(\"learning_cycle\".\"title\") <> ''"
+        },
+        "learning_cycle_status_valid": {
+          "name": "learning_cycle_status_valid",
+          "value": "\"learning_cycle\".\"status\" IN ('draft', 'in_progress', 'completed', 'archived')"
+        },
+        "learning_cycle_revision_positive": {
+          "name": "learning_cycle_revision_positive",
+          "value": "\"learning_cycle\".\"revision\" >= 1"
+        }
+      }
+    },
+    "phase": {
+      "name": "phase",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "phase_position_unique": {
+          "name": "phase_position_unique",
+          "columns": [
+            "position"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "phase_position_positive": {
+          "name": "phase_position_positive",
+          "value": "\"phase\".\"position\" > 0"
+        }
+      }
+    },
+    "topic": {
+      "name": "topic",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "phase_id": {
+          "name": "phase_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "concept": {
+          "name": "concept",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "mathematics": {
+          "name": "mathematics",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "applications": {
+          "name": "applications",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "python_notes": {
+          "name": "python_notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "visualization_notes": {
+          "name": "visualization_notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "limitations": {
+          "name": "limitations",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "content_version": {
+          "name": "content_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        }
+      },
+      "indexes": {
+        "topic_phase_id_position_unique": {
+          "name": "topic_phase_id_position_unique",
+          "columns": [
+            "phase_id",
+            "position"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "topic_phase_id_phase_id_fk": {
+          "name": "topic_phase_id_phase_id_fk",
+          "tableFrom": "topic",
+          "tableTo": "phase",
+          "columnsFrom": [
+            "phase_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "topic_position_positive": {
+          "name": "topic_position_positive",
+          "value": "\"topic\".\"position\" > 0"
+        },
+        "topic_content_version_positive": {
+          "name": "topic_content_version_positive",
+          "value": "\"topic\".\"content_version\" >= 1"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}
